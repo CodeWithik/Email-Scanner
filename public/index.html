@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="em.PNG" type="image/x-icon">
+    <title>Email Security Scanner | Phishing & Threat Detection</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Email Security Scanner</h1>
+            </div>
+            <div class="header-info">
+                <div class="api-status" id="apiStatus">
+                    <i class="fas fa-circle"></i>
+                    <span>API: Checking...</span>
+                </div>
+                <button class="btn btn-secondary" id="viewHistory">
+                    <i class="fas fa-history"></i> Scan History
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Stats -->
+            <section class="dashboard-stats">
+                <h2><i class="fas fa-chart-line"></i> Security Dashboard</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <i class="fas fa-envelope"></i>
+                        <div class="stat-value" id="totalScans">0</div>
+                        <div class="stat-label">Emails Scanned</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-skull-crossbones"></i>
+                        <div class="stat-value" id="maliciousCount">0</div>
+                        <div class="stat-label">Malicious</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="stat-value" id="suspiciousCount">0</div>
+                        <div class="stat-label">Suspicious</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-shield-check"></i>
+                        <div class="stat-value" id="cleanCount">0</div>
+                        <div class="stat-label">Clean</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Email Content Scanner -->
+            <section class="scan-section" id="scanSection">
+                <div class="scan-card">
+                    <h3><i class="fas fa-search"></i> Analyze Email Content</h3>
+                    <p>Paste email content to check for phishing attempts, malicious links, and suspicious patterns. Get detailed PDF/Word reports.</p>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Sender Email</label>
+                        <input type="email" id="senderEmail" placeholder="sender@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-heading"></i> Subject</label>
+                        <input type="text" id="emailSubject" placeholder="Email subject line">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> Recipients (comma separated, optional)</label>
+                        <input type="text" id="emailRecipients" placeholder="recipient1@example.com, recipient2@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-file-alt"></i> Email Body</label>
+                        <textarea id="emailBody" rows="10" placeholder="Paste the full email content here..."></textarea>
+                        <div class="char-count" id="bodyCharCount">0 characters</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-lightbulb"></i> What we check:</label>
+                        <div class="checklist">
+                            <div class="check-item"><i class="fas fa-check"></i> Malicious URLs & Links</div>
+                            <div class="check-item"><i class="fas fa-check"></i> Suspicious Domains</div>
+                            <div class="check-item"><i class="fas fa-check"></i> Phishing Patterns</div>
+                            <div class="check-item"><i class="fas fa-check"></i> IP Address Analysis</div>
+                            <div class="check-item"><i class="fas fa-check"></i> Content Threats</div>
+                            <div class="check-item"><i class="fas fa-check"></i> Detailed Security Reports</div>
+                        </div>
+                    </div>
+                    
+                    <div class="scan-actions">
+                        <button class="btn btn-scan" id="scanEmailBtn">
+                            <i class="fas fa-search"></i> Scan Email Content
+                        </button>
+                        <button class="btn btn-secondary" id="clearEmailBtn">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h2><i class="fas fa-clipboard-check"></i> Scan Results</h2>
+                    <div class="report-actions">
+                        <button class="btn btn-primary" id="downloadPdfBtn">
+                            <i class="fas fa-file-pdf"></i> Download PDF Report
+                        </button>
+                        <button class="btn btn-success" id="downloadWordBtn">
+                            <i class="fas fa-file-word"></i> Download Word Report
+                        </button>
+                    </div>
+                </div>
+                <div class="results-card" id="resultsCard">
+                    <!-- Results will be displayed here -->
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="history-section" id="historySection" style="display: none;">
+                <div class="history-header">
+                    <h2><i class="fas fa-history"></i> Scan History</h2>
+                    <button class="btn btn-secondary" id="closeHistory">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+                <div class="history-table-container">
+                    <table class="history-table" id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Sender</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- History rows will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p><i class="fas fa-shield-alt"></i> Powered by VirusTotal API • Advanced Email Security Analysis</p>
+                    <p class="disclaimer">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        For security testing and educational purposes only. Use responsibly.
+                    </p>
+                </div>
+                <div class="footer-links">
+                    <a href="https://www.virustotal.com" target="_blank">
+                        <i class="fas fa-external-link-alt"></i> VirusTotal
+                    </a>
+                    <a href="#" id="apiConfigBtn">
+                        <i class="fas fa-cog"></i> API Settings
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="scanning-animation">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Scanning Email Content</h3>
+            <p>Analyzing for threats and suspicious patterns...</p>
+            <p class="scanning-details" id="scanningDetails"></p>
+        </div>
+    </div>
+
+    <!-- API Config Modal -->
+    <div class="modal" id="apiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> API Configuration</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>VirusTotal API key is required for scanning.</p>
+                <div class="code-block">
+                    <code>VIRUSTOTAL_API_KEY=your_api_key_here</code>
+                </div>
+                <p>Add this to the .env file in the project root directory.</p>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <p>Free tier allows 4 requests per minute, 500 per day. For production use, consider a paid plan.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="closeModalBtn">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
